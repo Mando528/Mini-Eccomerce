@@ -1,0 +1,155 @@
+CREATE DATABASE MiniEccomerce
+
+USE MiniEccomerce
+
+
+CREATE TABLE Users(
+userId UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+userName VARCHAR(50) NOT NULL,
+phoneNumber VARCHAR(50) NOT NULL,
+email VARCHAR(50) NOT NULL,
+passwordHash VARCHAR(100) NOT NULL,
+refreshToken VARCHAR(100) NOT NULL,
+refreshTokenExpiryTime DATETIME DEFAULT DATEADD(MINUTE, 15, GETDATE())
+
+
+)
+
+
+CREATE TABLE PendingRequests(
+	requestId UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+	userName VARCHAR(50) NOT NULL,
+	phoneNumber VARCHAR(50) NOT NULL,
+	email VARCHAR(50) NOT NULL,
+	passwordHash VARCHAR(100) NOT NULL,
+	otp VARCHAR(6) NOT NULL,
+	otpExpiryTime DATETIME DEFAULT DATEADD(MINUTE, 5, GETDATE())
+
+)
+
+
+CREATE TABLE Category(
+categoryId UNIQUEIDENTIFIER PRIMARY KEY,
+nameAr NVARCHAR(50) NOT NULL,
+nameEn NVARCHAR(50) NOT NULL
+
+)
+
+
+ALTER TABLE Category
+ADD CONSTRAINT DF_Category_CategoryId
+DEFAULT NEWID() FOR categoryId;
+
+
+CREATE TABLE Products(
+	productId UNIQUEIDENTIFIER PRIMARY KEY,
+	nameAr NVARCHAR(50) NOT NULL,
+	nameEn NVARCHAR(50) NOT NULL,
+	descriptionAr NVARCHAR(200) NOT NULL,
+	descriptionEn NVARCHAR(200) NOT NULL,
+	price DECIMAL(18,2) NOT NULL,
+	categoryId UNIQUEIDENTIFIER NOT NULL,
+	
+	CONSTRAINT FK_Products_Category FOREIGN KEY (categoryId) REFERENCES Category(categoryId)
+)
+
+
+ALTER TABLE Products ADD quantity INT DEFAULT 0;
+
+ALTER TABLE Products ADD CONSTRAINT FK_Products_Images FOREIGN KEY (ImageId) REFERENCES Images(Id) 
+
+
+ALTER TABLE Products ADD ImageId UNIQUEIDENTIFIER NOT NULL
+
+
+CREATE TABLE Colors(
+	colorId UNIQUEIDENTIFIER PRIMARY KEY,
+	nameAr NVARCHAR(50) NOT NULL,
+	nameEn NVARCHAR(50) NOT NULL,
+)
+
+ALTER TABLE Colors
+ADD CONSTRAINT DF_Colors_colorId
+DEFAULT NEWID() FOR colorId;
+
+
+
+CREATE TABLE ProductColor(
+
+productId UNIQUEIDENTIFIER,
+colorId UNIQUEIDENTIFIER,
+
+PRIMARY KEY (productId,ColorId),
+
+CONSTRAINT FK_ProductColor_Products FOREIGN KEY (productId) REFERENCES Products(productId),
+CONSTRAINT FK_ProductColor_Colors FOREIGN KEY (colorId) REFERENCES Colors(colorId)
+
+)
+
+ALTER TABLE ProductColor ADD ImageId UNIQUEIDENTIFIER NOT NULL;
+
+ALTER TABLE ProductColor ADD CONSTRAINT FK_ProductColor_Images FOREIGN KEY (ImageId) REFERENCES Images(Id) 
+
+
+
+CREATE TABLE Sizes(
+	sizeId UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+	name VARCHAR(20) NOT NULL,
+
+)
+
+Select * from Sizes
+
+ALTER TABLE Sizes ALTER COLUMN name VARCHAR(20)
+
+EXEC sp_rename 'Sizes.nameAr' ,'name','Column'
+
+SELECT c.name 
+FROM sys.columns c
+JOIN sys.tables t ON c.object_id = t.object_id
+WHERE t.name = 'Sizes';
+
+
+ALTER TABLE Colors ADD HexColor VARCHAR(20);
+
+SELECT * FROM Colors;
+
+DELETE FROM Colors
+WHERE colorId = 'F3E83D2E-0FA0-4CAB-3C1B-08DE2E0BF247';
+
+CREATE TABLE ProductSize(
+	
+	productId UNIQUEIDENTIFIER,
+	sizeId UNIQUEIDENTIFIER,
+
+	PRIMARY KEY (productId, sizeId),
+
+	CONSTRAINT FK_ProductSize_Products FOREIGN KEY (productId) REFERENCES Products(productId),
+	CONSTRAINT FK_ProductSize_Sizes FOREIGN KEY	(sizeId) REFERENCES Sizes(sizeId)
+)
+SELECT s.name AS SchemaName, t.name AS TableName
+FROM sys.tables t
+JOIN sys.schemas s ON t.schema_id = s.schema_id;
+
+
+SELECT * FROM Sizes
+
+
+
+SELECT * FROM ProductColor
+
+
+DELETE FROM Category WHERE categoryId = 'AE7DA398-6ED6-4DE7-F33F-08DE2DE038B2'
+
+
+
+CREATE TABLE Images(
+	Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+	FileName VARCHAR(255) NOT NULL,
+	ContentType VARCHAR(100) NOT NULL,
+	ImageData VARBINARY(MAX) NOT NULL,
+	UploadedAt DATETIME2 DEFAULT GETDATE()
+
+)
+
+Select * FROM ProductSize
